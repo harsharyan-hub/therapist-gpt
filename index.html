@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TherapistGPT - Virtual Mental Health Support</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #333;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            color: #667eea;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .disclaimer {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 1rem;
+            margin: 1rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: #856404;
+        }
+        
+        .container {
+            flex: 1;
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .mode-selector {
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .mode-selector h3 {
+            margin-bottom: 0.8rem;
+            color: #667eea;
+            font-size: 1rem;
+        }
+        
+        .mode-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .mode-btn {
+            padding: 0.6rem 1rem;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .mode-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .mode-btn.emergency {
+            border-color: #dc3545;
+            color: #dc3545;
+        }
+        
+        .mode-btn.emergency:hover,
+        .mode-btn.emergency.active {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .chat-area {
+            flex: 1;
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            min-height: 300px;
+            max-height: 500px;
+        }
+        
+        .message {
+            margin-bottom: 1.5rem;
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.user {
+            text-align: right;
+        }
+        
+        .message-content {
+            display: inline-block;
+            padding: 1rem;
+            border-radius: 12px;
+            max-width: 80%;
+            text-align: left;
+        }
+        
+        .message.user .message-content {
+            background: #667eea;
+            color: white;
+        }
+        
+        .message.therapist .message-content {
+            background: #f1f3f5;
+            color: #333;
+        }
+        
+        .message-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            opacity: 0.8;
+        }
+        
+        .input-area {
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .input-wrapper {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        #userInput {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: none;
+            min-height: 60px;
+        }
+        
+        #userInput:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        #sendBtn {
+            padding: 1rem 2rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            align-self: flex-end;
+        }
+        
+        #sendBtn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        #sendBtn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .crisis-banner {
+            background: #dc3545;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+        
+        .resources {
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            font-size: 0.85rem;
+        }
+        
+        .resources h4 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+        
+        .resources ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .resources li {
+            padding: 0.3rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌱 TherapistGPT</h1>
+        <p>Compassionate virtual mental health support</p>
+    </div>
+    
+    <div class="disclaimer">
+        ⚠️ <strong>Important:</strong> This is not a replacement for professional mental health care. For emergencies, please call your local emergency services immediately. This tool is for supportive conversations and practical coping strategies only.
+    </div>
+    
+    <div class="crisis-banner" id="crisisBanner">
+        🚨 If you're in immediate danger, please call emergency services or a crisis hotline now.
+    </div>
+    
+    <div class="container">
+        <div class="mode-selector">
+            <h3>Choose your conversation mode:</h3>
+            <div class="mode-buttons">
+                <button class="mode-btn active" data-mode="vent">💭 Vent</button>
+                <button class="mode-btn" data-mode="advise">📋 Advise</button>
+                <button class="mode-btn" data-mode="listening">🎧 Listening</button>
+                <button class="mode-btn" data-mode="checkin">✅ Check-in</button>
+                <button class="mode-btn emergency" data-mode="emergency">🆘 Help Now</button>
+            </div>
+        </div>
+        
+        <div class="chat-area" id="chatArea">
+            <div class="message therapist">
+                <div class="message-label">TherapistGPT</div>
+                <div class="message-content">
+                    Hello, I'm here to listen and support you. Take your time, and share whatever feels right. You can choose a conversation mode above, or just start talking. How are you feeling today?
+                </div>
+            </div>
+        </div>
+        
+        <div class="input-area">
+            <div class="input-wrapper">
+                <textarea id="userInput" placeholder="Type your message here... (Press Ctrl+Enter to send)"></textarea>
+                <button id="sendBtn">Send</button>
+            </div>
+        </div>
+        
+        <div class="resources">
+            <h4>Crisis Resources</h4>
+            <ul>
+                <li>🇮🇳 India Emergency: 112 | Mental Health Helpline: 9152987821</li>
+                <li>🇺🇸 USA: 988 (Suicide & Crisis Lifeline)</li>
+                <li>🇬🇧 UK: 116 123 (Samaritans)</li>
+                <li>🌍 International: findahelpline.com</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script>
+        let currentMode = 'vent';
+        let conversationHistory = [];
+        
+        // Mode selection
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentMode = btn.dataset.mode;
+                
+                if (currentMode === 'emergency') {
+                    document.getElementById('crisisBanner').style.display = 'block';
+                    addMessage('therapist', "I'm really sorry you're in crisis. I want to help keep you safe. Are you thinking about harming yourself right now? If you are in immediate danger, please call your local emergency number right away. In India, you can call 112 or the mental health helpline at 9152987821. Can you tell me if you're safe right now?");
+                } else {
+                    document.getElementById('crisisBanner').style.display = 'none';
+                }
+            });
+        });
+        
+        // Send message
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            addMessage('user', message);
+            input.value = '';
+            
+            // Simulate thinking
+            setTimeout(() => {
+                const response = generateResponse(message, currentMode);
+                addMessage('therapist', response);
+            }, 800);
+        }
+        
+        document.getElementById('sendBtn').addEventListener('click', sendMessage);
+        document.getElementById('userInput').addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        function addMessage(sender, content) {
+            const chatArea = document.getElementById('chatArea');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const label = sender === 'user' ? 'You' : 'TherapistGPT';
+            messageDiv.innerHTML = `
+                <div class="message-label">${label}</div>
+                <div class="message-content">${content}</div>
+            `;
+            
+            chatArea.appendChild(messageDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+            
+            conversationHistory.push({ sender, content, mode: currentMode });
+        }
+        
+        function generateResponse(userMessage, mode) {
+            const lowerMsg = userMessage.toLowerCase();
+            
+            // Emergency detection
+            const emergencyKeywords = ['suicide', 'kill myself', 'end my life', 'want to die', 'hurt myself', 'self harm'];
+            if (emergencyKeywords.some(keyword => lowerMsg.includes(keyword))) {
+                currentMode = 'emergency';
+                document.querySelector('[data-mode="emergency"]').classList.add('active');
+                document.getElementById('crisisBanner').style.display = 'block';
+                return "I'm really sorry you're feeling this way. Your safety is the most important thing right now. Are you in immediate danger? Please call your local emergency services (112 in India) or the mental health helpline at 9152987821 right away. I'm here with you, but I want to make sure you get the immediate help you need. Can you tell me if you're safe right now?";
+            }
+            
+            // Mode-specific responses
+            switch(mode) {
+                case 'vent':
+                    return `I hear you. That sounds really difficult. ${getValidation(lowerMsg)} Take your time and share as much or as little as you want.`;
+                    
+                case 'advise':
+                    return `Thank you for sharing. Here's what might help: ${getAdvice(lowerMsg)} Which of these feels most doable for you right now?`;
+                    
+                case 'listening':
+                    return `${getValidation(lowerMsg)} ${getQuestion(lowerMsg)} What feels most important to you about this?`;
+                    
+                case 'checkin':
+                    return `Thanks for checking in. On a scale of 1-10, how are you feeling right now? And what's one small thing that might help today?`;
+                    
+                case 'emergency':
+                    return "I'm here with you. Have you been able to reach out to emergency services or a crisis helpline? Your safety matters. What's happening right now?";
+                    
+                default:
+                    return `I'm listening. ${getValidation(lowerMsg)} Tell me more about what's going on.`;
+            }
+        }
+        
+        function getValidation(msg) {
+            if (msg.includes('anxious') || msg.includes('anxiety')) {
+                return "Anxiety can feel overwhelming.";
+            } else if (msg.includes('sad') || msg.includes('depressed')) {
+                return "It's okay to feel sad.";
+            } else if (msg.includes('angry') || msg.includes('frustrated')) {
+                return "Those feelings are completely valid.";
+            } else if (msg.includes('tired') || msg.includes('exhausted')) {
+                return "Being tired like this takes a real toll.";
+            }
+            return "What you're feeling makes sense.";
+        }
+        
+        function getAdvice(msg) {
+            if (msg.includes('sleep') || msg.includes('insomnia')) {
+                return "1) Try the 4-4-8 breathing before bed (breathe in 4 sec, hold 4 sec, out 8 sec); 2) Set a consistent wake-up time; 3) Limit screens 1 hour before bed.";
+            } else if (msg.includes('anxious') || msg.includes('panic')) {
+                return "1) Use the 5-4-3-2-1 grounding technique (name 5 things you see, 4 you touch, 3 you hear, 2 you smell, 1 you taste); 2) Practice 4-4-8 breathing; 3) Write down your worries for 10 minutes, then close the notebook.";
+            } else if (msg.includes('overwhelm')) {
+                return "1) Write down everything on your mind; 2) Pick just ONE thing to do today; 3) Take a 10-minute break to do nothing.";
+            }
+            return "1) Take three deep breaths right now; 2) Do one small thing that usually helps you feel better; 3) Be kind to yourself about where you are today.";
+        }
+        
+        function getQuestion(msg) {
+            const questions = [
+                "What would help you feel even a little bit better right now?",
+                "What part of this feels hardest?",
+                "When did you first start noticing this feeling?",
+                "What do you need most in this moment?"
+            ];
+            return questions[Math.floor(Math.random() * questions.length)];
+        }
+    </script>
+</body>
+</html>
